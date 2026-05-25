@@ -164,6 +164,15 @@ type RouteHandlerConfig<Route extends AppRouteHandlerRoutes = AppRouteHandlerRou
   type __Unused = __Check
 }
 
+// Validate ../../src/app/api/refine/[id]/route.ts
+{
+  type __IsExpected<Specific extends RouteHandlerConfig<"/api/refine/[id]">> = Specific
+  const handler = {} as typeof import("../../src/app/api/refine/[id]/route.js")
+  type __Check = __IsExpected<typeof handler>
+  // @ts-ignore
+  type __Unused = __Check
+}
+
 // Validate ../../src/pages/not-found.tsx
 {
   type __IsExpected<Specific extends PagesPageConfig> = Specific

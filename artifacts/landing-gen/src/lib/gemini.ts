@@ -36,17 +36,57 @@ RESPOND WITH ONLY VALID JSON (no markdown, no code blocks), in this exact format
   ]);
 
   const responseText = result.response.text();
-
   const jsonMatch = responseText.match(/\{[\s\S]*\}/);
-  if (!jsonMatch) {
-    throw new Error("Failed to parse AI response");
-  }
+  if (!jsonMatch) throw new Error("Failed to parse AI response");
 
   const parsed = JSON.parse(jsonMatch[0]) as { title: string; html: string };
-
-  if (!parsed.title || !parsed.html) {
-    throw new Error("Invalid AI response structure");
-  }
+  if (!parsed.title || !parsed.html) throw new Error("Invalid AI response structure");
 
   return parsed;
+}
+
+export async function refineLandingPage(
+  currentHtml: string,
+  instruction: string
+): Promise<string> {
+  const model = genAI.getGenerativeModel({ model: "gemini-2.0-flash" });
+
+  const systemPrompt = `You are an expert web designer helping a user refine their AI-generated landing page.
+
+The user will give you their CURRENT HTML and a specific instruction describing what to change.
+
+RULES:
+1. Return the COMPLETE updated HTML document — do not omit any sections
+2. Only change what the instruction asks for; preserve everything else exactly
+3. Keep all existing styles, layout, sections, and content that are not mentioned
+4. If asked to change colors, update ALL relevant CSS variables/properties consistently
+5. If asked to add a section, insert it in a logical position
+6. If asked to change copy/text, update only those text nodes
+7. The result must still be a fully valid, self-contained HTML document
+8. Maintain the same quality and polish as the original
+
+RESPOND WITH ONLY THE COMPLETE HTML (no JSON wrapper, no markdown, no code blocks, no explanation).
+Start your response directly with <!DOCTYPE html>`;
+
+  const result = await model.generateContent([
+    { text: systemPrompt },
+    {
+      text: `CURRENT HTML:\n${currentHtml}\n\nINSTRUCTION: ${instruction}`,
+    },
+  ]);
+
+  const html = result.response.text().trim();
+
+  // Strip any accidental markdown fences
+  const stripped = html
+    .replace(/^```html\s*/i, "")
+    .replace(/^```\s*/i, "")
+    .replace(/\s*```$/i, "")
+    .trim();
+
+  if (!stripped.toLowerCase().startsWith("<!doctype") && !stripped.toLowerCase().startsWith("<html")) {
+    throw new Error("AI returned invalid HTML");
+  }
+
+  return stripped;
 }

@@ -6,7 +6,7 @@ import { motion, useInView, useMotionValue, useSpring, useTransform } from "fram
 import {
   Sparkles, Zap, Globe, Edit3, ArrowRight, CheckCircle2,
   Star, Code2, Palette, Smartphone, Play, ChevronRight,
-  MousePointer2, Layers, Share2, Lock,
+  MousePointer2, Layers, Lock, Check,
 } from "lucide-react";
 
 /* ─── data ─────────────────────────────────────────────────── */
@@ -782,6 +782,157 @@ export default function HomePage() {
               </p>
             </div>
           </motion.div>
+        </div>
+      </section>
+
+      {/* ── Pricing ── */}
+      <section id="pricing" className="py-28 px-4 relative overflow-hidden">
+        <div className="absolute inset-0 pointer-events-none overflow-hidden">
+          <FloatingOrb className="bottom-0 left-1/4 w-[500px] h-[500px]" delay={3} style={{ background: "rgba(124,58,237,0.07)" }} />
+        </div>
+        <div className="max-w-5xl mx-auto relative">
+          <motion.div
+            initial="hidden" whileInView="visible" viewport={{ once: true }}
+            variants={fadeUp} className="text-center mb-16"
+          >
+            <div
+              className="inline-flex items-center gap-2 rounded-full border px-4 py-1.5 text-xs font-medium mb-4"
+              style={{ borderColor: "rgba(52,211,153,0.25)", background: "rgba(52,211,153,0.06)", color: "#6ee7b7" }}
+            >
+              <Sparkles className="w-3.5 h-3.5" />
+              Simple pricing
+            </div>
+            <h2 className="text-4xl sm:text-5xl font-bold text-white mb-4">
+              Start free,{" "}
+              <span style={{ background: "linear-gradient(to right,#a78bfa,#22d3ee)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent", backgroundClip: "text" }}>
+                scale when ready
+              </span>
+            </h2>
+            <p className="text-lg max-w-xl mx-auto" style={{ color: "hsl(240 5% 55%)" }}>
+              No surprise fees. No credit card required to start. Upgrade only when you need more.
+            </p>
+          </motion.div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-3xl mx-auto">
+            {/* Free */}
+            <motion.div
+              initial="hidden" whileInView="visible" viewport={{ once: true }}
+              variants={fadeUp} transition={{ delay: 0.05 }}
+              className="rounded-2xl p-8 flex flex-col gap-6"
+              style={{ background: "rgba(255,255,255,0.02)", border: "1px solid rgba(255,255,255,0.07)" }}
+            >
+              <div>
+                <p className="text-sm font-semibold mb-1" style={{ color: "hsl(240 5% 55%)" }}>Free</p>
+                <div className="flex items-end gap-1">
+                  <span className="text-5xl font-black text-white">$0</span>
+                  <span className="text-sm pb-2" style={{ color: "hsl(240 5% 55%)" }}>/month</span>
+                </div>
+                <p className="text-sm mt-2" style={{ color: "hsl(240 5% 50%)" }}>
+                  Everything you need to get started and ship your first page.
+                </p>
+              </div>
+
+              <ul className="flex flex-col gap-3 flex-1">
+                {[
+                  "3 landing pages",
+                  "AI generation with Gemini",
+                  "Live HTML editor",
+                  "Free publish & shareable link",
+                  "Mobile responsive output",
+                  "Community support",
+                ].map((item) => (
+                  <li key={item} className="flex items-center gap-2.5 text-sm" style={{ color: "hsl(0 0% 80%)" }}>
+                    <Check className="w-4 h-4 flex-shrink-0 text-emerald-400" />
+                    {item}
+                  </li>
+                ))}
+              </ul>
+
+              <Link
+                href="/sign-up"
+                className="block text-center py-3 rounded-xl font-semibold text-sm transition-all duration-200"
+                style={{
+                  background: "rgba(255,255,255,0.05)",
+                  border: "1px solid rgba(255,255,255,0.1)",
+                  color: "white",
+                }}
+                onMouseEnter={(e) => (e.currentTarget.style.background = "rgba(255,255,255,0.09)")}
+                onMouseLeave={(e) => (e.currentTarget.style.background = "rgba(255,255,255,0.05)")}
+              >
+                Get started free
+              </Link>
+            </motion.div>
+
+            {/* Pro */}
+            <motion.div
+              initial="hidden" whileInView="visible" viewport={{ once: true }}
+              variants={fadeUp} transition={{ delay: 0.12 }}
+              className="rounded-2xl p-8 flex flex-col gap-6 relative overflow-hidden"
+              style={{
+                background: "linear-gradient(135deg, rgba(124,58,237,0.15) 0%, rgba(8,145,178,0.1) 100%)",
+                border: "1px solid rgba(124,58,237,0.35)",
+                boxShadow: "0 0 50px rgba(124,58,237,0.12)",
+              }}
+            >
+              {/* Recommended badge */}
+              <div
+                className="absolute top-0 right-6 px-3 py-1 rounded-b-xl text-xs font-bold"
+                style={{ background: "linear-gradient(135deg, #7c3aed, #0891b2)", color: "white" }}
+              >
+                Most popular
+              </div>
+
+              <div>
+                <p className="text-sm font-semibold mb-1" style={{ color: "#a78bfa" }}>Pro</p>
+                <div className="flex items-end gap-1">
+                  <span className="text-5xl font-black text-white">$12</span>
+                  <span className="text-sm pb-2" style={{ color: "hsl(240 5% 55%)" }}>/month</span>
+                </div>
+                <p className="text-sm mt-2" style={{ color: "hsl(240 5% 55%)" }}>
+                  For builders, freelancers, and teams who ship pages regularly.
+                </p>
+              </div>
+
+              <ul className="flex flex-col gap-3 flex-1">
+                {[
+                  "Unlimited landing pages",
+                  "Priority AI generation",
+                  "AI-powered editing & refine",
+                  "Custom domain publishing",
+                  "Remove PageForge branding",
+                  "Page analytics & views",
+                  "Export clean HTML/CSS",
+                  "Priority support",
+                ].map((item) => (
+                  <li key={item} className="flex items-center gap-2.5 text-sm" style={{ color: "hsl(0 0% 90%)" }}>
+                    <Check className="w-4 h-4 flex-shrink-0 text-violet-400" />
+                    {item}
+                  </li>
+                ))}
+              </ul>
+
+              <Link
+                href="/sign-up"
+                className="block text-center py-3 rounded-xl font-bold text-sm text-white transition-all duration-200"
+                style={{
+                  background: "linear-gradient(135deg, #7c3aed 0%, #0891b2 100%)",
+                  boxShadow: "0 6px 30px rgba(124,58,237,0.35)",
+                }}
+              >
+                Start Pro free for 14 days
+              </Link>
+            </motion.div>
+          </div>
+
+          {/* Comparison note */}
+          <motion.p
+            initial="hidden" whileInView="visible" viewport={{ once: true }}
+            variants={fadeUp} transition={{ delay: 0.2 }}
+            className="text-center text-sm mt-8"
+            style={{ color: "hsl(240 5% 45%)" }}
+          >
+            All plans include SSL, global CDN, and instant deploys. No setup required.
+          </motion.p>
         </div>
       </section>
 
