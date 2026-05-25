@@ -1,5 +1,5 @@
 import { auth } from "@/lib/auth";
-import { db, projects, pageViews } from "@/lib/db";
+import { db, projects, pageViews, userCredits } from "@/lib/db";
 import { eq, desc, gte, and, inArray } from "drizzle-orm";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
@@ -9,11 +9,12 @@ export default async function DashboardPage() {
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session) redirect("/sign-in");
 
-  const userProjects = await db
-    .select()
-    .from(projects)
-    .where(eq(projects.userId, session.user.id))
-    .orderBy(desc(projects.createdAt));
+  const [userProjects, creditsRow] = await Promise.all([
+    db.select().from(projects).where(eq(projects.userId, session.user.id)).orderBy(desc(projects.createdAt)),
+    db.select().from(userCredits).where(eq(userCredits.userId, session.user.id)),
+  ]);
+
+  const credits = creditsRow[0]?.credits ?? 5;
 
   // Fetch last 7 days of views for all user projects
   const projectIds = userProjects.map((p) => p.id);
@@ -28,14 +29,8 @@ export default async function DashboardPage() {
     const rawViews = await db
       .select()
       .from(pageViews)
-      .where(
-        and(
-          inArray(pageViews.projectId, projectIds),
-          gte(pageViews.viewedOn, cutoff)
-        )
-      );
+      .where(and(inArray(pageViews.projectId, projectIds), gte(pageViews.viewedOn, cutoff)));
 
-    // Build a date map for each project (last 7 days)
     const dates: string[] = [];
     for (let i = 6; i >= 0; i--) {
       const d = new Date();
@@ -49,10 +44,7 @@ export default async function DashboardPage() {
         const found = projectViews.find((v) => v.viewedOn === date);
         return found ? found.count : 0;
       });
-      totalViewsByProject[projectId] = projectViews.reduce(
-        (sum, v) => sum + v.count,
-        0
-      );
+      totalViewsByProject[projectId] = projectViews.reduce((sum, v) => sum + v.count, 0);
     }
   }
 
@@ -60,6 +52,7 @@ export default async function DashboardPage() {
     <DashboardClient
       user={session.user}
       initialProjects={userProjects}
+      initialCredits={credits}
       viewsByProject={viewsByProject}
       totalViewsByProject={totalViewsByProject}
     />

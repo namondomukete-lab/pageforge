@@ -2,6 +2,8 @@ import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { db } from "@workspace/db";
 import * as schema from "@workspace/db";
+import { userCredits } from "@workspace/db";
+import { generateId } from "@/lib/utils";
 
 const baseURL =
   process.env.BETTER_AUTH_URL ||
@@ -39,6 +41,23 @@ export const auth = betterAuth({
     cookieCache: {
       enabled: true,
       maxAge: 5 * 60,
+    },
+  },
+  databaseHooks: {
+    user: {
+      create: {
+        after: async (user) => {
+          // Give every new user 5 free credits
+          try {
+            await db.insert(userCredits).values({
+              userId: user.id,
+              credits: 5,
+            }).onConflictDoNothing();
+          } catch {
+            // Non-critical — user was created successfully
+          }
+        },
+      },
     },
   },
 });

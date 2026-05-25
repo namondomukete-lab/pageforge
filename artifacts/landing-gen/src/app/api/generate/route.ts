@@ -1,9 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
-import { db, projects } from "@/lib/db";
+import { db, projects, userCredits } from "@/lib/db";
 import { generateLandingPage } from "@/lib/gemini";
 import { generateId } from "@/lib/utils";
 import { headers } from "next/headers";
+import { eq, sql } from "drizzle-orm";
 
 export async function POST(req: NextRequest) {
   const session = await auth.api.getSession({ headers: await headers() });
@@ -26,8 +27,34 @@ export async function POST(req: NextRequest) {
     );
   }
 
+  // Check credits
+  const [credits] = await db
+    .select()
+    .from(userCredits)
+    .where(eq(userCredits.userId, session.user.id));
+
+  // If no credits row exists yet, create one with 5 credits (legacy users)
+  if (!credits) {
+    await db.insert(userCredits).values({ userId: session.user.id, credits: 5 }).onConflictDoNothing();
+  }
+
+  const currentCredits = credits?.credits ?? 5;
+
+  if (currentCredits <= 0) {
+    return NextResponse.json(
+      { error: "No credits remaining. Purchase more credits to continue.", code: "NO_CREDITS" },
+      { status: 402 }
+    );
+  }
+
   try {
     const generated = await generateLandingPage(prompt);
+
+    // Deduct 1 credit atomically
+    await db
+      .update(userCredits)
+      .set({ credits: sql`${userCredits.credits} - 1` })
+      .where(eq(userCredits.userId, session.user.id));
 
     const [project] = await db
       .insert(projects)
@@ -41,7 +68,7 @@ export async function POST(req: NextRequest) {
       })
       .returning();
 
-    return NextResponse.json({ project }, { status: 201 });
+    return NextResponse.json({ project, creditsRemaining: currentCredits - 1 }, { status: 201 });
   } catch (err) {
     console.error("Generation error:", err);
     return NextResponse.json(
