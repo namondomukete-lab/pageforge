@@ -1,6 +1,6 @@
 import { auth } from "@/lib/auth";
-import { db, projects } from "@/lib/db";
-import { eq, desc } from "drizzle-orm";
+import { db, projects, pageViews } from "@/lib/db";
+import { eq, desc, gte, and, inArray } from "drizzle-orm";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import DashboardClient from "./dashboard-client";
@@ -15,10 +15,53 @@ export default async function DashboardPage() {
     .where(eq(projects.userId, session.user.id))
     .orderBy(desc(projects.createdAt));
 
+  // Fetch last 7 days of views for all user projects
+  const projectIds = userProjects.map((p) => p.id);
+  const sevenDaysAgo = new Date();
+  sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 6);
+  const cutoff = sevenDaysAgo.toISOString().split("T")[0];
+
+  let viewsByProject: Record<string, number[]> = {};
+  let totalViewsByProject: Record<string, number> = {};
+
+  if (projectIds.length > 0) {
+    const rawViews = await db
+      .select()
+      .from(pageViews)
+      .where(
+        and(
+          inArray(pageViews.projectId, projectIds),
+          gte(pageViews.viewedOn, cutoff)
+        )
+      );
+
+    // Build a date map for each project (last 7 days)
+    const dates: string[] = [];
+    for (let i = 6; i >= 0; i--) {
+      const d = new Date();
+      d.setDate(d.getDate() - i);
+      dates.push(d.toISOString().split("T")[0]);
+    }
+
+    for (const projectId of projectIds) {
+      const projectViews = rawViews.filter((v) => v.projectId === projectId);
+      viewsByProject[projectId] = dates.map((date) => {
+        const found = projectViews.find((v) => v.viewedOn === date);
+        return found ? found.count : 0;
+      });
+      totalViewsByProject[projectId] = projectViews.reduce(
+        (sum, v) => sum + v.count,
+        0
+      );
+    }
+  }
+
   return (
     <DashboardClient
       user={session.user}
       initialProjects={userProjects}
+      viewsByProject={viewsByProject}
+      totalViewsByProject={totalViewsByProject}
     />
   );
 }

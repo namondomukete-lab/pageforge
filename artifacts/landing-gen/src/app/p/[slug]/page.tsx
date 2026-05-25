@@ -1,7 +1,9 @@
-import { db, projects } from "@/lib/db";
-import { eq } from "drizzle-orm";
+import { db, projects, pageViews } from "@/lib/db";
+import { eq, sql } from "drizzle-orm";
 import { notFound } from "next/navigation";
+import { after } from "next/server";
 import type { Metadata } from "next";
+import { generateId } from "@/lib/utils";
 
 export async function generateMetadata({
   params,
@@ -35,6 +37,30 @@ export default async function PublishedPage({
   if (!project || project.status !== "published" || !project.htmlContent) {
     notFound();
   }
+
+  // Record view after response — fire-and-forget, never blocks render
+  after(async () => {
+    try {
+      const today = new Date().toISOString().split("T")[0];
+      await db
+        .insert(pageViews)
+        .values({
+          id: generateId(),
+          projectId: project.id,
+          viewedOn: today,
+          count: 1,
+        })
+        .onConflictDoUpdate({
+          target: [pageViews.projectId, pageViews.viewedOn],
+          set: {
+            count: sql`${pageViews.count} + 1`,
+            updatedAt: new Date(),
+          },
+        });
+    } catch {
+      // Non-critical — view tracking should never crash the page
+    }
+  });
 
   return (
     <div
