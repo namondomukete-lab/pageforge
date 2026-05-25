@@ -1,0 +1,25 @@
+kind = "web"
+previewPath = "/"
+title = "AI Landing Page Generator"
+version = "1.0.0"
+id = "artifacts/landing-gen"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 23245
+
+[services.development]
+run = "pnpm --filter @workspace/landing-gen run dev"
+
+[services.production]
+run = "pnpm --filter @workspace/landing-gen run serve"
+build = [ "pnpm", "--filter", "@workspace/landing-gen", "run", "build" ]
+
+[services.env]
+PORT = "23245"
