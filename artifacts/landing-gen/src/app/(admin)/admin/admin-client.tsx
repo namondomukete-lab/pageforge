@@ -480,10 +480,10 @@ export default function AdminClient({ adminEmail, users: initialUsers, summary: 
                       <td className="px-5 py-3">
                         <div className="flex items-center gap-2.5">
                           <Avatar user={u} />
-                          <div className="min-w-0">
-                            <p className="text-white text-xs font-medium truncate max-w-[140px]">{u.name || "—"}</p>
+                          <Link href={`/admin/users/${u.id}`} className="min-w-0 group/link">
+                            <p className="text-white text-xs font-medium truncate max-w-[140px] group-hover/link:text-violet-300 transition-colors">{u.name || "—"}</p>
                             <p className="text-muted-foreground text-[11px] truncate max-w-[140px]">{u.email}</p>
-                          </div>
+                          </Link>
                         </div>
                       </td>
                       <td className="px-5 py-3 text-xs text-muted-foreground whitespace-nowrap">
