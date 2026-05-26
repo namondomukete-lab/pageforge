@@ -4,6 +4,7 @@ import { db, projects } from "@/lib/db";
 import { eq, and } from "drizzle-orm";
 import { generateSlug } from "@/lib/utils";
 import { headers } from "next/headers";
+import { logActivity } from "@/lib/activity";
 
 export async function POST(
   _req: NextRequest,
@@ -31,6 +32,15 @@ export async function POST(
     })
     .where(eq(projects.id, id))
     .returning();
+
+  // Log activity (non-blocking)
+  logActivity({
+    type: "publish",
+    userId: session.user.id,
+    userEmail: session.user.email,
+    userName: session.user.name,
+    metadata: { projectId: project.id, slug: updated.publishedSlug, title: project.title },
+  });
 
   return NextResponse.json({ slug: updated.publishedSlug, project: updated });
 }
