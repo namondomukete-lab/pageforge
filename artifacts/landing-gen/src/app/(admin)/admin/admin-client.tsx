@@ -7,7 +7,7 @@ import {
   Users, Globe, Eye, Zap, CreditCard,
   Search, ChevronUp, ChevronDown, Shield,
   FileCode2, ArrowLeft, Plus, X, Check, Loader2,
-  Activity, UserPlus, Sparkles, RefreshCw,
+  Activity, UserPlus, Sparkles, RefreshCw, SlidersHorizontal,
 } from "lucide-react";
 import { timeAgo } from "@/lib/utils";
 import { toast } from "sonner";
@@ -398,7 +398,15 @@ export default function AdminClient({ adminEmail, users: initialUsers, summary: 
               </div>
             </div>
           </div>
-          <span className="text-xs text-muted-foreground hidden sm:block">{adminEmail}</span>
+          <div className="flex items-center gap-2">
+            <Link href="/admin/search"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs text-muted-foreground hover:text-white transition-colors hover:bg-white/5"
+              style={{ border: "1px solid rgba(255,255,255,0.08)" }}>
+              <Search className="w-3 h-3" />
+              <span className="hidden sm:inline">Search</span>
+            </Link>
+            <span className="text-xs text-muted-foreground hidden md:block">{adminEmail}</span>
+          </div>
         </div>
       </header>
 
