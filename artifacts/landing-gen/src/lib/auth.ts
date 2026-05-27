@@ -56,6 +56,18 @@ export const auth = betterAuth({
           } catch {
             // Non-critical — user was created successfully
           }
+          // Log signup activity
+          try {
+            const { logActivity } = await import("@/lib/activity");
+            await logActivity({
+              type: "signup",
+              userId: user.id,
+              userEmail: user.email,
+              userName: user.name,
+            });
+          } catch {
+            // Non-critical
+          }
         },
       },
     },

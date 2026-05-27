@@ -5,6 +5,7 @@ import { generateLandingPage } from "@/lib/gemini";
 import { generateId } from "@/lib/utils";
 import { headers } from "next/headers";
 import { eq, sql } from "drizzle-orm";
+import { logActivity } from "@/lib/activity";
 
 export async function POST(req: NextRequest) {
   const session = await auth.api.getSession({ headers: await headers() });
@@ -67,6 +68,15 @@ export async function POST(req: NextRequest) {
         status: "draft",
       })
       .returning();
+
+    // Log activity (non-blocking)
+    logActivity({
+      type: "generate",
+      userId: session.user.id,
+      userEmail: session.user.email,
+      userName: session.user.name,
+      metadata: { projectId: project.id, title: generated.title },
+    });
 
     return NextResponse.json({ project, creditsRemaining: currentCredits - 1 }, { status: 201 });
   } catch (err) {
